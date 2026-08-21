@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formation Day Trading — Albert Gnazou | Liste d'attente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0d0c; --bg-panel:#101513; --bg-panel-2:#141a18;
+    --line:#223028; --green:#3ef0a8; --green-dim:#1f7a5c;
+    --text:#eef4f0; --text-dim:#8ea69a; --gold:#d9c98a;
+    --font-display:'Bebas Neue', sans-serif;
+    --font-mono:'Space Mono', monospace;
+    --font-body:'Manrope', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--text); font-family:var(--font-body);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    position:relative; overflow-x:hidden;
+  }
+  .grid-bg{
+    position:fixed; inset:0; z-index:0;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:56px 56px; opacity:0.2;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, black 20%, transparent 75%);
+  }
+  header{
+    width:100%; display:flex; justify-content:space-between; align-items:center;
+    padding:26px 6vw; position:relative; z-index:1;
+  }
+  .logo{font-family:var(--font-display); font-size:24px; letter-spacing:1px;}
+  .logo span{color:var(--green);}
+  .back{
+    font-family:var(--font-mono); font-size:12px; color:var(--text-dim);
+    text-decoration:none; letter-spacing:1px;
+  }
+  .back:hover{color:var(--green);}
+
+  main{
+    max-width:720px; width:100%; text-align:center;
+    padding:60px 6vw 100px; position:relative; z-index:1;
+  }
+  .eyebrow{
+    font-family:var(--font-mono); color:var(--green); font-size:12px;
+    letter-spacing:3px; text-transform:uppercase; margin-bottom:20px;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  h1{
+    font-family:var(--font-display); font-size:clamp(44px,8vw,86px);
+    text-transform:uppercase; line-height:0.95; letter-spacing:0.5px;
+  }
+  h1 .outline{-webkit-text-stroke:1.5px var(--text); color:transparent;}
+
+  .subtitle{
+    color:var(--text-dim); font-size:17px; line-height:1.7;
+    max-width:540px; margin:26px auto 0;
+  }
+  .subtitle strong{color:var(--text);}
+
+  .points{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+    margin:50px 0; text-align:left;
+  }
+  .point{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:4px;
+    padding:22px;
+  }
+  .point .n{font-family:var(--font-display); font-size:28px; color:var(--green);}
+  .point p{font-family:var(--font-mono); font-size:12px; color:var(--text-dim); margin-top:8px; line-height:1.6;}
+
+  form{
+    display:flex; gap:10px; max-width:460px; margin:0 auto; flex-wrap:wrap;
+    justify-content:center;
+  }
+  input[type=email]{
+    flex:1; min-width:240px;
+    background:var(--bg-panel); border:1px solid var(--line); color:var(--text);
+    padding:16px 18px; font-family:var(--font-body); font-size:14px;
+    border-radius:2px; outline:none; transition:border-color .25s;
+  }
+  input[type=email]:focus{border-color:var(--green);}
+  button{
+    background:var(--green); color:#08110d; border:none;
+    padding:16px 28px; font-weight:800; font-size:13px;
+    letter-spacing:1.5px; text-transform:uppercase; border-radius:2px;
+    cursor:pointer; transition:box-shadow .3s;
+  }
+  button:hover{box-shadow:0 0 30px rgba(62,240,168,0.4);}
+  button:disabled{opacity:0.6; cursor:not-allowed;}
+
+  #status{
+    font-family:var(--font-mono); font-size:12px; margin-top:16px; min-height:18px;
+  }
+
+  .count{
+    font-family:var(--font-mono); font-size:12px; color:var(--text-dim);
+    margin-top:28px; letter-spacing:0.5px;
+  }
+  .count strong{color:var(--green);}
+
+  .disclaimer{
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    max-width:480px; margin:50px auto 0; line-height:1.7;
+    border-top:1px solid var(--line); padding-top:20px;
+  }
+
+  footer{
+    width:100%; text-align:center; padding:26px 6vw;
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    border-top:1px solid var(--line); position:relative; z-index:1;
+  }
+
+  @media(max-width:640px){
+    header{padding:18px 5vw;}
+    .logo{font-size:18px;}
+    .back{font-size:11px;}
+    main{padding:40px 5vw 70px;}
+    h1{font-size:clamp(36px,13vw,60px);}
+    .subtitle{font-size:15px;}
+    .points{grid-template-columns:1fr; gap:14px; margin:38px 0;}
+    .point{padding:18px;}
+    form{flex-direction:column;}
+    input[type=email]{width:100%;}
+    button{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<header>
+  <div class="logo">ALBERT<span>.</span>GNAZOU</div>
+  <a href="index.html" class="back">← Retour au portfolio</a>
+</header>
+
+<main>
+  <div class="eyebrow"><span class="dot"></span> En préparation</div>
+  <h1>LA FORMA<span class="outline">TION</span><br>ARRIVE.</h1>
+  <p class="subtitle">Une méthode de <strong>day trading</strong> construite sur l'expérience réelle de Albert — pas de théorie hors-sol. Inscris-toi pour être <strong>prévenu en premier</strong> du lancement et profiter d'un tarif early-bird.</p>
+
+  <div class="points">
+    <div class="point"><div class="n">01</div><p>Stratégie et gestion du risque expliquées pas à pas</p></div>
+    <div class="point"><div class="n">02</div><p>Basée sur un journal de trading réel et documenté</p></div>
+    <div class="point"><div class="n">03</div><p>Accès prioritaire + tarif préférentiel pour les inscrits</p></div>
+  </div>
+
+  <form id="waitlistForm">
+    <input type="email" id="wl-email" name="user_email" placeholder="ton@email.com" required>
+    <button type="submit" id="wl-submit">Rejoindre la liste</button>
+  </form>
+  <div id="status"></div>
+
+  <p class="disclaimer">
+    En t'inscrivant, tu recevras uniquement des informations liées au lancement de la formation. Aucun spam. Le trading comporte des risques de perte en capital — la formation vise à transmettre une méthode, pas une promesse de gain.
+  </p>
+</main>
+
+<footer>© 2026 Albert Gnazou — Liste d'attente formation</footer>
+
+<script>
+  // ====== EMAILJS CONFIG ======
+  // Remplace par les mêmes identifiants que sur la page principale
+  // (tu peux réutiliser un template dédié "nouvelle inscription liste d'attente" si tu veux)
+  const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
+  const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
+  const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+  // ==============================
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  const form = document.getElementById('waitlistForm');
+  const status = document.getElementById('status');
+  const submitBtn = document.getElementById('wl-submit');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    if(EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY"){
+      status.style.color = '#ff5c5c';
+      status.textContent = "⚠ EmailJS n'est pas encore configuré (remplace les clés dans le code).";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Envoi...";
+    status.style.color = 'var(--text-dim)';
+    status.textContent = "";
+
+    emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form)
+      .then(function(){
+        status.style.color = 'var(--green)';
+        status.textContent = "✓ Inscription confirmée — tu seras prévenu(e) au lancement !";
+        form.reset();
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Rejoindre la liste";
+      }, function(){
+        status.style.color = '#ff5c5c';
+        status.textContent = "✗ Erreur lors de l'envoi. Réessaie dans un instant.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Rejoindre la liste";
+      });
+  });
+</script>
+
+</body>
+</html>

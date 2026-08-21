@@ -1,0 +1,85 @@
+═══════════════════════════════════════════
+  PORTFOLIO — ALBERT GNAZOU (Day Trader)
+═══════════════════════════════════════════
+
+CONTENU DU DOSSIER
+-------------------
+- index.html                    → page principale du portfolio
+- formation-liste-attente.html  → landing page pour la future formation
+- images/                       → tes 3 photos (une déjà utilisée sur le site)
+- LISEZ-MOI.txt                 → ce fichier
+
+⚠ IMPORTANT : garde toujours cette structure de dossier telle quelle.
+Ne déplace jamais un fichier .html hors du dossier sans les autres,
+sinon les images et les liens entre les pages seront cassés.
+
+
+1. VOIR LE SITE
+----------------
+Double-clique simplement sur "index.html" → il s'ouvre dans ton navigateur.
+Aucune installation nécessaire pour juste le consulter en local.
+
+
+2. CHANGER DE PHOTO (si tu veux)
+----------------------------------
+3 photos sont dans le dossier /images :
+  - photo-chemise-bleue.jpeg   (actuellement utilisée sur le site)
+  - photo-tshirt-noir.jpeg
+  - photo-tshirt-rouge.jpeg
+
+Pour changer, ouvre "index.html" avec un éditeur de texte (Bloc-notes,
+VS Code...), cherche cette ligne (vers la ligne 597) :
+
+  <img src="images/photo-chemise-bleue.jpeg" alt="Albert Gnazou">
+
+et remplace le nom du fichier par celui que tu préfères.
+
+
+3. ACTIVER LE FORMULAIRE DE CONTACT (EmailJS)
+-----------------------------------------------
+Le formulaire de contact (index.html) et le formulaire d'inscription
+(formation-liste-attente.html) utilisent EmailJS pour envoyer les
+messages directement sur ton email — mais il faut le configurer une
+fois avec ton compte gratuit :
+
+  1. Crée un compte sur https://www.emailjs.com
+  2. Crée un "Email Service" (connecté à ton Gmail par ex.)
+  3. Crée un "Email Template"
+  4. Récupère 3 valeurs : Public Key / Service ID / Template ID
+
+Puis, dans CHAQUE fichier .html, cherche ce bloc (tout en bas, dans
+la balise <script>) :
+
+  const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";
+  const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";
+  const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
+et remplace les 3 valeurs par les tiennes. Fais-le dans index.html
+ET dans formation-liste-attente.html.
+
+Tant que ce n'est pas fait, le formulaire affichera un message
+d'avertissement au lieu d'envoyer l'email.
+
+
+4. METTRE LE SITE EN LIGNE (gratuit)
+---------------------------------------
+Pour que n'importe qui puisse visiter ton site avec un lien internet,
+la solution la plus simple et gratuite est Netlify :
+
+  1. Va sur https://app.netlify.com/drop
+  2. Fais glisser TOUT le dossier "albert-gnazou-portfolio" dans la page
+  3. Netlify te donne un lien public en quelques secondes (ex :
+     https://albert-gnazou.netlify.app)
+
+Tu peux ensuite personnaliser ce nom de lien ou connecter un vrai
+nom de domaine depuis les réglages Netlify.
+
+
+5. CE QUI RESTE À COMPLÉTER
+------------------------------
+- Vraies statistiques de trading (section "Performance")
+- Vrais témoignages (section "Avis")
+- Vrais liens réseaux sociaux (Instagram, YouTube)
+- Vrais articles dans la section "Analyses"
+
+Bon lancement ! 🚀

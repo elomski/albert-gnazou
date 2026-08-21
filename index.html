@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Albert Gnazou | Day Trader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --bg: #0a0d0c;
+    --bg-panel: #101513;
+    --bg-panel-2: #141a18;
+    --line: #223028;
+    --green: #3ef0a8;
+    --green-dim: #1f7a5c;
+    --red: #ff5c5c;
+    --text: #eef4f0;
+    --text-dim: #8ea69a;
+    --gold: #d9c98a;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'Manrope', sans-serif;
+    --stroke-outline: rgba(255,255,255,0.03);
+    --transition-theme: background .4s ease, color .4s ease, border-color .4s ease;
+  }
+  [data-theme="light"]{
+    --bg: #f4f2ec;
+    --bg-panel: #ffffff;
+    --bg-panel-2: #eeece3;
+    --line: #ddd8c8;
+    --green: #0e9b6a;
+    --green-dim: #7fc9ab;
+    --red: #d64545;
+    --text: #17201b;
+    --text-dim: #5b6a60;
+    --gold: #a8863a;
+    --stroke-outline: rgba(0,0,0,0.04);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    overflow-x:hidden;
+    position:relative;
+    transition:var(--transition-theme);
+  }
+  section, nav, .panel, .t-card, .about-portrait, .stat-box, .training, input, textarea{
+    transition:var(--transition-theme);
+  }
+  /* grain overlay */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:999;
+    opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .grid-bg{
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:56px 56px;
+    opacity:0.25;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 20%, transparent 75%);
+  }
+  section{position:relative; z-index:1;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 6vw;
+    backdrop-filter:blur(10px);
+    background:rgba(10,13,12,0.55);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-size:26px;
+    letter-spacing:1px;
+    color:var(--text);
+  }
+  .logo span{color:var(--green);}
+  .nav-links{display:flex; gap:36px; list-style:none;}
+  .nav-links a{
+    color:var(--text-dim);
+    text-decoration:none;
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    font-weight:600;
+    transition:color .25s;
+  }
+  .nav-links a:hover{color:var(--green);}
+  .nav-cta{
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    padding:9px 20px;
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    text-decoration:none;
+    font-weight:700;
+    border-radius:2px;
+    transition:all .25s;
+  }
+  .nav-cta:hover{background:var(--green); color:#08110d; box-shadow:0 0 24px rgba(62,240,168,0.4);}
+  .nav-right{display:flex; align-items:center; gap:18px;}
+  .theme-toggle{
+    width:44px; height:26px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:var(--bg-panel);
+    position:relative;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:border-color .3s;
+  }
+  .theme-toggle:hover{border-color:var(--green-dim);}
+  .theme-toggle .knob{
+    position:absolute;
+    top:2px; left:2px;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    transition:transform .35s ease, background .3s;
+  }
+  [data-theme="light"] .theme-toggle .knob{ transform:translateX(18px); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:0 6vw;
+    position:relative;
+  }
+  .ticker{
+    position:absolute; top:110px; left:0; right:0;
+    white-space:nowrap; overflow:hidden;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:10px 0;
+    opacity:0.6;
+  }
+  .ticker-track{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-dim);
+    animation:scroll-left 32s linear infinite;
+  }
+  @keyframes scroll-left{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  .ticker-track span{margin-right:40px;}
+  .up{color:var(--green);} .down{color:var(--red);}
+
+  .hero-eyebrow{
+    font-family:var(--font-mono);
+    color:var(--green);
+    font-size:13px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+    animation:fadeUp .8s ease both;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:clamp(64px, 11vw, 156px);
+    line-height:0.86;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    animation:fadeUp .9s ease .1s both;
+  }
+  .hero h1 .outline{
+    -webkit-text-stroke: 1.5px var(--text);
+    color:transparent;
+  }
+  .hero-sub{
+    max-width:520px;
+    margin-top:28px;
+    color:var(--text-dim);
+    font-size:17px;
+    line-height:1.6;
+    animation:fadeUp .9s ease .25s both;
+  }
+  .hero-sub strong{color:var(--text); font-weight:700;}
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero-actions{
+    display:flex; gap:16px; margin-top:40px;
+    animation:fadeUp .9s ease .4s both;
+  }
+  .btn-primary{
+    background:var(--green);
+    color:#08110d;
+    padding:16px 32px;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    text-decoration:none;
+    border-radius:2px;
+    box-shadow:0 0 0 rgba(62,240,168,0);
+    transition:box-shadow .3s, transform .3s;
+  }
+  .btn-primary:hover{box-shadow:0 0 30px rgba(62,240,168,0.45); transform:translateY(-2px);}
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:16px 32px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    text-decoration:none;
+    border-radius:2px;
+    transition:border-color .3s, color .3s;
+  }
+  .btn-ghost:hover{border-color:var(--green); color:var(--green);}
+
+  .scroll-cue{
+    position:absolute; bottom:40px; left:6vw;
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    letter-spacing:2px; display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue::after{
+    content:""; width:1px; height:40px; background:linear-gradient(var(--green), transparent);
+    animation:scroll-cue-move 1.8s ease-in-out infinite;
+  }
+  @keyframes scroll-cue-move{0%{opacity:0;}50%{opacity:1;}100%{opacity:0;}}
+
+  /* ---------- SECTION LABEL ---------- */
+  .section-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--green);
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:16px;
+  }
+  .section-label::before{content:"//"; color:var(--green-dim);}
+  .section-title{
+    font-family:var(--font-display);
+    font-size:clamp(36px,5vw,64px);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-bottom:50px;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about{
+    padding:140px 6vw;
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:80px;
+    border-top:1px solid var(--line);
+  }
+  .about-portrait{
+    aspect-ratio:3/4;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    display:flex; align-items:flex-end;
+    padding:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .about-portrait img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter:grayscale(15%) contrast(1.05);
+  }
+  .about-portrait::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 40%, rgba(10,13,12,0.85) 100%);
+    z-index:1;
+  }
+  [data-theme="light"] .about-portrait::before{
+    background:linear-gradient(180deg, transparent 40%, rgba(244,242,236,0.85) 100%);
+  }
+  .about-portrait .tag{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--green);
+    border:1px solid var(--green-dim);
+    padding:6px 12px;
+    border-radius:2px;
+    background:rgba(62,240,168,0.06);
+    position:relative;
+    z-index:2;
+  }
+  .about-text p{
+    color:var(--text-dim);
+    font-size:17px;
+    line-height:1.85;
+    margin-bottom:22px;
+  }
+  .about-text strong{color:var(--text);}
+  .about-text .highlight{color:var(--green); font-weight:700;}
+  .facts{
+    display:grid; grid-template-columns:1fr 1fr; gap:24px;
+    margin-top:36px;
+  }
+  .fact{
+    border-left:2px solid var(--green-dim);
+    padding-left:16px;
+  }
+  .fact .num{font-family:var(--font-display); font-size:34px; color:var(--text);}
+  .fact .lbl{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;}
+
+  /* ---------- PERFORMANCE ---------- */
+  .performance{
+    padding:140px 6vw;
+    border-top:1px solid var(--line);
+    background:linear-gradient(180deg, transparent, rgba(62,240,168,0.02), transparent);
+  }
+  .perf-top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:50px; flex-wrap:wrap; gap:20px;
+  }
+  .perf-note{
+    font-family:var(--font-mono); font-size:12px; color:var(--text-dim);
+    max-width:340px; line-height:1.6;
+    border:1px dashed var(--line); padding:14px 16px; border-radius:2px;
+  }
+  .perf-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:24px;
+    margin-bottom:24px;
+  }
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px;
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:22px;
+  }
+  .panel-head h3{
+    font-family:var(--font-mono);
+    font-size:13px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  .panel-head .value{
+    font-family:var(--font-display); font-size:30px; color:var(--green);
+  }
+  .stat-row{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+    margin-top:20px;
+  }
+  .stat-box{
+    background:var(--bg-panel-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px;
+    text-align:center;
+  }
+  .stat-box .n{font-family:var(--font-display); font-size:28px; color:var(--text);}
+  .stat-box .l{font-family:var(--font-mono); font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; margin-top:4px;}
+  canvas{max-width:100%;}
+  .disclaimer{
+    margin-top:24px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-dim);
+    line-height:1.7;
+    border-top:1px solid var(--line);
+    padding-top:18px;
+  }
+
+  /* ---------- TRAINING CTA ---------- */
+  .training{
+    margin:0 6vw 0;
+    padding:60px 5vw;
+    border:1px solid var(--green-dim);
+    border-radius:6px;
+    background:radial-gradient(ellipse at top left, rgba(62,240,168,0.08), transparent 60%);
+    display:flex; justify-content:space-between; align-items:center;
+    gap:40px; flex-wrap:wrap;
+    position:relative;
+    overflow:hidden;
+  }
+  .training::after{
+    content:"COMING SOON";
+    position:absolute; top:18px; right:-38px;
+    background:var(--gold); color:#241f0d;
+    font-family:var(--font-mono); font-size:11px; font-weight:700;
+    padding:5px 44px; transform:rotate(35deg);
+    letter-spacing:1px;
+  }
+  .training h3{
+    font-family:var(--font-display);
+    font-size:clamp(28px,3.4vw,42px);
+    text-transform:uppercase;
+    max-width:520px;
+  }
+  .training p{color:var(--text-dim); margin-top:12px; max-width:480px; font-size:15px; line-height:1.6;}
+
+  /* ---------- BLOG / ANALYSES ---------- */
+  .blog{padding:140px 6vw; border-top:1px solid var(--line);}
+  .blog-top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:50px; flex-wrap:wrap; gap:20px;
+  }
+  .blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .post-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    text-decoration:none;
+    color:inherit;
+    display:flex; flex-direction:column;
+    transition:transform .3s, border-color .3s;
+  }
+  .post-card:hover{transform:translateY(-6px); border-color:var(--green-dim);}
+  .post-thumb{
+    height:150px;
+    background:linear-gradient(135deg, rgba(62,240,168,0.15), var(--bg-panel-2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--green);
+    letter-spacing:1px; text-transform:uppercase;
+    border-bottom:1px solid var(--line);
+  }
+  .post-body{padding:22px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .post-tag{font-family:var(--font-mono); font-size:10px; color:var(--green); letter-spacing:1.5px; text-transform:uppercase;}
+  .post-body h4{font-family:var(--font-display); font-size:22px; letter-spacing:0.5px; text-transform:uppercase; line-height:1.1;}
+  .post-body p{color:var(--text-dim); font-size:13px; line-height:1.6; flex:1;}
+  .post-meta{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:auto; padding-top:8px; border-top:1px solid var(--line);}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonials{padding:140px 6vw; border-top:1px solid var(--line);}
+  .t-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  .t-card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:30px;
+    display:flex; flex-direction:column; gap:18px;
+    transition:transform .3s, border-color .3s;
+  }
+  .t-card:hover{transform:translateY(-6px); border-color:var(--green-dim);}
+  .stars{color:var(--gold); letter-spacing:2px; font-size:14px;}
+  .t-card p{color:var(--text-dim); font-size:15px; line-height:1.7; font-style:italic;}
+  .t-author{display:flex; align-items:center; gap:12px; margin-top:auto;}
+  .t-avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg, var(--green-dim), var(--bg-panel-2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:12px; color:var(--text);
+    font-weight:700;
+  }
+  .t-author .name{font-size:14px; font-weight:700; color:var(--text);}
+  .t-author .role{font-family:var(--font-mono); font-size:11px; color:var(--text-dim);}
+
+  /* ---------- CONTACT ---------- */
+  .contact{
+    padding:140px 6vw 100px;
+    border-top:1px solid var(--line);
+    display:grid; grid-template-columns:1fr 1fr; gap:80px;
+  }
+  .contact-left h2{
+    font-family:var(--font-display);
+    font-size:clamp(40px,6vw,80px);
+    text-transform:uppercase;
+    line-height:0.95;
+  }
+  .contact-left p{color:var(--text-dim); margin-top:20px; max-width:420px; line-height:1.7;}
+  .contact-channels{margin-top:36px; display:flex; flex-direction:column; gap:14px;}
+  .channel{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--font-mono); font-size:14px; color:var(--text);
+    text-decoration:none; padding:12px 0; border-bottom:1px solid var(--line);
+    transition:padding-left .25s, color .25s;
+  }
+  .channel:hover{padding-left:10px; color:var(--green);}
+  .channel .ico{color:var(--green); font-size:16px;}
+
+  form{display:flex; flex-direction:column; gap:18px;}
+  label{font-family:var(--font-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; display:block;}
+  input, textarea{
+    width:100%;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:14px 16px;
+    font-family:var(--font-body);
+    font-size:14px;
+    border-radius:2px;
+    outline:none;
+    transition:border-color .25s;
+  }
+  input:focus, textarea:focus{border-color:var(--green);}
+  textarea{resize:vertical; min-height:110px;}
+  .submit-btn{
+    background:var(--green);
+    color:#08110d;
+    border:none;
+    padding:16px;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    border-radius:2px;
+    cursor:pointer;
+    transition:box-shadow .3s;
+  }
+  .submit-btn:hover{box-shadow:0 0 30px rgba(62,240,168,0.4);}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:30px 6vw;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+    flex-wrap:wrap; gap:12px;
+  }
+
+  @media(max-width:900px){
+    .nav-links{display:none;}
+    .about, .contact{grid-template-columns:1fr; gap:50px;}
+    .perf-grid{grid-template-columns:1fr;}
+    .t-grid{grid-template-columns:1fr;}
+    .blog-grid{grid-template-columns:1fr;}
+    .stat-row{grid-template-columns:repeat(3,1fr);}
+    .about, .performance, .blog, .testimonials, .contact{padding:90px 6vw;}
+    .training{margin:0 6vw; padding:44px 6vw; flex-direction:column; align-items:flex-start;}
+    .training::after{top:12px; right:-42px;}
+  }
+
+  @media(max-width:560px){
+    nav{padding:16px 5vw;}
+    .logo{font-size:19px;}
+    .nav-right{gap:10px;}
+    .nav-cta{padding:8px 14px; font-size:11px;}
+    .hero{padding:0 5vw;}
+    .ticker{top:88px;}
+    .hero-eyebrow{font-size:11px; letter-spacing:2px; margin-top:70px;}
+    .hero h1{font-size:clamp(48px,15vw,72px);}
+    .hero-sub{font-size:15px;}
+    .hero-actions{flex-direction:column; width:100%;}
+    .btn-primary, .btn-ghost{text-align:center; width:100%; padding:15px 20px;}
+    .scroll-cue{display:none;}
+
+    .about, .performance, .blog, .testimonials, .contact{padding:70px 5vw;}
+    .section-title{font-size:clamp(28px,8vw,40px); margin-bottom:34px;}
+    .facts{grid-template-columns:1fr 1fr; gap:16px;}
+    .fact .num{font-size:26px;}
+
+    .stat-row{grid-template-columns:repeat(2,1fr);}
+    .panel{padding:20px;}
+    .panel-head{flex-wrap:wrap; gap:8px;}
+    .panel-head .value{font-size:24px;}
+
+    .training{gap:22px;}
+    .training h3{font-size:clamp(24px,7vw,32px);}
+    .training::after{font-size:10px; padding:4px 40px; right:-46px; top:14px;}
+
+    .t-card{padding:22px;}
+    .contact-left h2{font-size:clamp(36px,12vw,56px);}
+    footer{flex-direction:column; text-align:center; gap:8px;}
+  }
+
+  @media(max-width:360px){
+    .stat-row{grid-template-columns:1fr 1fr;}
+    .facts{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="logo">ALBERT<span>.</span>GNAZOU</div>
+  <ul class="nav-links">
+    <li><a href="#about">Profil</a></li>
+    <li><a href="#performance">Performance</a></li>
+    <li><a href="#analyses">Analyses</a></li>
+    <li><a href="#avis">Avis</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="theme-toggle" id="themeToggle" role="button" aria-label="Changer de thème">
+      <div class="knob" id="themeKnob">☾</div>
+    </div>
+    <a href="#contact" class="nav-cta">Me contacter</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="up">EUR/USD +0.34%</span>
+      <span class="down">BTC/USD -1.12%</span>
+      <span class="up">XAU/USD +0.58%</span>
+      <span class="up">NAS100 +0.21%</span>
+      <span class="down">GBP/JPY -0.44%</span>
+      <span class="up">US30 +0.19%</span>
+      <span class="up">EUR/USD +0.34%</span>
+      <span class="down">BTC/USD -1.12%</span>
+      <span class="up">XAU/USD +0.58%</span>
+      <span class="up">NAS100 +0.21%</span>
+      <span class="down">GBP/JPY -0.44%</span>
+      <span class="up">US30 +0.19%</span>
+    </div>
+  </div>
+
+  <div class="hero-eyebrow"><span class="dot"></span> Disponible pour mentorat &amp; échanges</div>
+  <h1>DAY<br>TRAD<span class="outline">ER.</span></h1>
+  <p class="hero-sub">Je m'appelle <strong>Albert Gnazou</strong>. Je lis les marchés, je gère le risque, et je documente chaque trade. Ici, pas de promesses de gains faciles — juste de la <strong>rigueur, de la data, et de la transparence</strong>.</p>
+  <div class="hero-actions">
+    <a href="#performance" class="btn-primary">Voir mes performances</a>
+    <a href="#contact" class="btn-ghost">Prendre contact</a>
+  </div>
+  <div class="scroll-cue">SCROLL</div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-portrait">
+    <img src="images/photo-bureau.jpeg" alt="Albert Gnazou">
+    <span class="tag">● Actif sur les marchés</span>
+  </div>
+  <div class="about-text">
+    <div class="section-label">Profil</div>
+    <h2 class="section-title">Qui suis-je</h2>
+    <p>Je suis <strong>day trader</strong>, spécialisé dans la lecture technique à court terme sur les paires de devises, les indices et le crypto. Mon approche : <span class="highlight">discipline avant tout</span> — gestion du risque stricte, plan de trade écrit avant chaque position, et un journal de bord tenu à jour sur chaque décision.</p>
+    <p>Je suis encore <strong>en début de parcours</strong> sur les marchés — et je le dis sans détour. Chaque trade documenté ici fait partie d'un apprentissage public, pensé pour que ceux qui me suivent voient une progression réelle, pas une performance inventée.</p>
+    <p>Mon objectif à terme : transmettre cette méthode à travers une <strong>formation complète</strong>, construite sur ce que j'aurai réellement testé et validé sur le terrain — pas de théorie hors-sol.</p>
+    <div class="facts">
+      <div class="fact"><div class="num">100%</div><div class="lbl">Trades documentés</div></div>
+      <div class="fact"><div class="num">1:2+</div><div class="lbl">Ratio risque/gain visé</div></div>
+      <div class="fact"><div class="num">Forex</div><div class="lbl">Marché principal</div></div>
+      <div class="fact"><div class="num">2026</div><div class="lbl">Début du parcours public</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="performance" id="performance">
+  <div class="perf-top">
+    <div>
+      <div class="section-label">Résultats</div>
+      <h2 class="section-title" style="margin-bottom:0;">Performance en direct</h2>
+    </div>
+    <div class="perf-note">Statistiques mises à jour périodiquement à partir du journal de trading.</div>
+  </div>
+
+  <div class="perf-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Évolution du capital</h3>
+        <div class="value">+11.6%</div>
+      </div>
+      <canvas id="equityChart" height="130"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Répartition des trades</h3>
+      </div>
+      <canvas id="pieChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box"><div class="n">62%</div><div class="l">Taux de réussite</div></div>
+    <div class="stat-box"><div class="n">14</div><div class="l">Trades ce mois</div></div>
+    <div class="stat-box"><div class="n">+2.1%</div><div class="l">Gain moyen</div></div>
+    <div class="stat-box"><div class="n">-0.9%</div><div class="l">Perte moyenne</div></div>
+    <div class="stat-box"><div class="n">+8.4%</div><div class="l">Meilleur mois</div></div>
+    <div class="stat-box"><div class="n">-4.2%</div><div class="l">Drawdown max</div></div>
+  </div>
+
+  <div class="disclaimer">
+    Le trading comporte des risques de perte en capital. Les performances passées ne préjugent pas des performances futures. Les statistiques affichées sur cette page seront mises à jour au fur et à mesure de l'activité réelle de Albert Gnazou.
+  </div>
+</section>
+
+<div class="training">
+  <div>
+    <h3>Une formation arrive bientôt</h3>
+    <p>Albert prépare une formation complète pour transmettre sa méthode de day trading — basée sur son propre parcours et les stratégies qu'il applique au quotidien.</p>
+  </div>
+  <a href="formation-liste-attente.html" class="btn-primary">Être prévenu au lancement</a>
+</div>
+
+<section class="blog" id="analyses">
+  <div class="blog-top">
+    <div>
+      <div class="section-label">Analyses</div>
+      <h2 class="section-title" style="margin-bottom:0;">Notes de marché</h2>
+    </div>
+    <div class="perf-note">Idées de trade, retours d'expérience et leçons apprises — publiés au fil de l'eau.</div>
+  </div>
+  <div class="blog-grid">
+    <a href="#" class="post-card">
+      <div class="post-thumb">EUR/USD · Analyse</div>
+      <div class="post-body">
+        <div class="post-tag">Setup technique</div>
+        <h4>Lecture d'un breakout raté</h4>
+        <p>Retour sur un breakout qui a fini par se retourner contre la tendance — entrée, gestion du risque et leçon retenue.</p>
+        <div class="post-meta">À publier</div>
+      </div>
+    </a>
+    <a href="#" class="post-card">
+      <div class="post-thumb">Psychologie</div>
+      <div class="post-body">
+        <div class="post-tag">Mindset</div>
+        <h4>Gérer une série de pertes</h4>
+        <p>Comment garder la tête froide après une série de pertes, sans dévier du plan de trade établi.</p>
+        <div class="post-meta">À publier</div>
+      </div>
+    </a>
+    <a href="#" class="post-card">
+      <div class="post-thumb">Méthode</div>
+      <div class="post-body">
+        <div class="post-tag">Stratégie</div>
+        <h4>Mon plan de trade en 5 points</h4>
+        <p>La checklist utilisée avant chaque prise de position, pour trader avec méthode plutôt qu'à l'instinct.</p>
+        <div class="post-meta">À publier</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="testimonials" id="avis">
+  <div class="section-label">Retours</div>
+  <h2 class="section-title">Ce qu'on dit de lui</h2>
+  <div class="t-grid">
+    <div class="t-card">
+      <div class="stars">★★★★★</div>
+      <p>"Un suivi sérieux et une vraie transparence sur les trades, même quand ça ne se passe pas comme prévu."</p>
+      <div class="t-author">
+        <div class="t-avatar">K.</div>
+        <div><div class="name">Koffi A.</div><div class="role">Suit son parcours depuis 3 mois</div></div>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="stars">★★★★★</div>
+      <p>"Sa rigueur dans la gestion du risque se voit tout de suite — chaque trade a un plan clair derrière."</p>
+      <div class="t-author">
+        <div class="t-avatar">S.</div>
+        <div><div class="name">Sena M.</div><div class="role">Membre de la communauté</div></div>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="stars">★★★★★</div>
+      <p>"J'apprécie qu'il documente tout, gains comme pertes — ça donne confiance dans la démarche."</p>
+      <div class="t-author">
+        <div class="t-avatar">R.</div>
+        <div><div class="name">Rafiou D.</div><div class="role">Échange régulièrement avec lui</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="contact-left">
+    <div class="section-label">Contact</div>
+    <h2>Parlons<br>trading.</h2>
+    <p>Question sur une analyse, envie de suivre le parcours, ou intéressé par la future formation ? Écris-moi.</p>
+    <div class="contact-channels">
+      <a href="mailto:albertgnazou@gmail.com" class="channel"><span class="ico">✉</span> albertgnazou@gmail.com</a>
+      <a href="tel:+22896658971" class="channel"><span class="ico">☎</span> +228 96 65 89 71</a>
+      <a href="#" class="channel"><span class="ico">◈</span> @albert.trade — Instagram</a>
+      <a href="#" class="channel"><span class="ico">▶</span> Albert Gnazou — YouTube</a>
+    </div>
+  </div>
+  <form id="contactForm">
+    <div>
+      <label>Nom</label>
+      <input type="text" id="cf-name" name="user_name" placeholder="Ton nom" required>
+    </div>
+    <div>
+      <label>Email</label>
+      <input type="email" id="cf-email" name="user_email" placeholder="ton@email.com" required>
+    </div>
+    <div>
+      <label>Message</label>
+      <textarea id="cf-message" name="message" placeholder="Ton message..." required></textarea>
+    </div>
+    <button type="submit" class="submit-btn" id="cf-submit">Envoyer le message</button>
+    <div id="cf-status" style="font-family:var(--font-mono); font-size:12px; margin-top:6px;"></div>
+  </form>
+</section>
+
+<footer>
+  <div>© 2026 Albert Gnazou — Tous droits réservés</div>
+  <div>Site créé pour un usage personnel · À personnaliser librement</div>
+</footer>
+
+<script>
+  function themeColors(){
+    const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    return dark
+      ? { green:'#3ef0a8', gold:'#d9c98a', greenDim:'#1f7a5c', dim:'#8ea69a', grid:'#182420', panel:'#101513', fillTop:'rgba(62,240,168,0.35)' }
+      : { green:'#0e9b6a', gold:'#a8863a', greenDim:'#7fc9ab', dim:'#5b6a60', grid:'#e3dfd0', panel:'#ffffff', fillTop:'rgba(14,155,106,0.22)' };
+  }
+
+  const ctx1 = document.getElementById('equityChart').getContext('2d');
+  const ctx2 = document.getElementById('pieChart').getContext('2d');
+
+  function buildGradient(){
+    const c = themeColors();
+    const grad = ctx1.createLinearGradient(0,0,0,180);
+    grad.addColorStop(0, c.fillTop);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    return grad;
+  }
+
+  let c0 = themeColors();
+
+  const equityChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: ['S1','S2','S3','S4','S5','S6','S7','S8'],
+      datasets: [{
+        data: [100,102,101,104,107,105,109,111.6],
+        borderColor: c0.green,
+        backgroundColor: buildGradient(),
+        borderWidth: 2,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointBackgroundColor: c0.green
+      }]
+    },
+    options: {
+      responsive:true,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:c0.panel, borderColor:c0.grid, borderWidth:1, titleColor:c0.dim, bodyColor:c0.green } },
+      scales:{
+        x:{ grid:{color:c0.grid}, ticks:{color:c0.dim, font:{family:'Space Mono', size:10}} },
+        y:{ grid:{color:c0.grid}, ticks:{color:c0.dim, font:{family:'Space Mono', size:10}} }
+      }
+    }
+  });
+
+  const pieChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['Forex','Crypto','Indices'],
+      datasets: [{
+        data: [1,1,1],
+        backgroundColor: [c0.green, c0.gold, c0.greenDim],
+        borderColor: c0.panel,
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive:true,
+      cutout:'68%',
+      plugins:{ legend:{ position:'bottom', labels:{ color:c0.dim, font:{family:'Space Mono', size:10}, boxWidth:10, padding:16 } } }
+    }
+  });
+
+  function repaintCharts(){
+    const c = themeColors();
+    equityChart.data.datasets[0].borderColor = c.green;
+    equityChart.data.datasets[0].backgroundColor = buildGradient();
+    equityChart.data.datasets[0].pointBackgroundColor = c.green;
+    equityChart.options.plugins.tooltip.backgroundColor = c.panel;
+    equityChart.options.plugins.tooltip.borderColor = c.grid;
+    equityChart.options.plugins.tooltip.titleColor = c.dim;
+    equityChart.options.plugins.tooltip.bodyColor = c.green;
+    equityChart.options.scales.x.grid.color = c.grid;
+    equityChart.options.scales.x.ticks.color = c.dim;
+    equityChart.options.scales.y.grid.color = c.grid;
+    equityChart.options.scales.y.ticks.color = c.dim;
+    equityChart.update();
+
+    pieChart.data.datasets[0].backgroundColor = [c.green, c.gold, c.greenDim];
+    pieChart.data.datasets[0].borderColor = c.panel;
+    pieChart.options.plugins.legend.labels.color = c.dim;
+    pieChart.update();
+  }
+
+  // Theme toggle logic
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const knob = document.getElementById('themeKnob');
+
+  function applyTheme(theme){
+    if(theme === 'light'){
+      root.setAttribute('data-theme','light');
+      knob.textContent = '☀';
+    } else {
+      root.removeAttribute('data-theme');
+      knob.textContent = '☾';
+    }
+    repaintCharts();
+  }
+
+  const preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  applyTheme(preferred);
+
+  toggle.addEventListener('click', () => {
+    const isLight = root.getAttribute('data-theme') === 'light';
+    applyTheme(isLight ? 'dark' : 'light');
+  });
+
+  // ====== EMAILJS CONFIG ======
+  // 1. Remplace les 3 valeurs ci-dessous par celles de ton compte emailjs.com
+  //    (Account > API Keys pour la Public Key ; Email Services pour le Service ID ; Email Templates pour le Template ID)
+  const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";   // ex: "a1B2c3D4e5F6g7H8"
+  const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";   // ex: "service_abcd123"
+  const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";  // ex: "template_xyz789"
+  // ==============================
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  const contactForm = document.getElementById('contactForm');
+  const cfStatus = document.getElementById('cf-status');
+  const cfSubmit = document.getElementById('cf-submit');
+
+  contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    if(EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY"){
+      cfStatus.style.color = 'var(--red)';
+      cfStatus.textContent = "⚠ EmailJS n'est pas encore configuré (remplace les clés dans le code).";
+      return;
+    }
+
+    cfSubmit.disabled = true;
+    cfSubmit.textContent = "Envoi en cours...";
+    cfStatus.style.color = 'var(--text-dim)';
+    cfStatus.textContent = "";
+
+    emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, contactForm)
+      .then(function(){
+        cfStatus.style.color = 'var(--green)';
+        cfStatus.textContent = "✓ Message envoyé — merci, réponse sous peu.";
+        contactForm.reset();
+        cfSubmit.disabled = false;
+        cfSubmit.textContent = "Envoyer le message";
+      }, function(error){
+        cfStatus.style.color = 'var(--red)';
+        cfStatus.textContent = "✗ Erreur lors de l'envoi. Réessaie ou écris directement par email.";
+        cfSubmit.disabled = false;
+        cfSubmit.textContent = "Envoyer le message";
+      });
+  });
+</script>
+
+</body>
+</html>
